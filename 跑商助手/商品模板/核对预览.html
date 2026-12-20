@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>商品图核对</title>
+<style>
+body{font-family:"Microsoft YaHei",sans-serif;background:#f5f2ea;padding:20px;color:#3a3328}
+h1{font-size:18px;color:#8a5f22}
+h2{font-size:15px;color:#8a5f22;border-bottom:2px solid #b8863b;padding-bottom:4px;margin-top:22px}
+.grid{display:flex;flex-wrap:wrap;gap:14px}
+.card{background:#fff;border:1px solid #ddd;border-radius:8px;padding:10px;text-align:center;width:180px}
+.card img{height:90px;max-width:100%;object-fit:contain;image-rendering:pixelated}
+.card .n{font-weight:bold;margin-top:6px;color:#3a3328}
+.card .s{font-size:11px;color:#888;margin-top:2px}
+.tip{background:#fff8e8;border:1px solid #e8d5a0;border-radius:6px;padding:10px;font-size:13px;line-height:1.7}
+</style></head><body>
+<h1>商品图 ↔ 商品名 核对表</h1>
+<div class="tip">请核对每张图是否和商品名对得上。每行是「小图 / 大图」两张。<br>
+如果发现对不上（比如"纸钱"下面却画着别的），告诉我哪个商品错了，我调整。</div>
+
+<div id="app"></div>
+
+<script>
+const DATA={
+ '地府':[['纸钱','纸钱_小图.png','纸钱_大图.png'],['夜明珠','夜明珠_小图.png','夜明珠_大图.png'],['首饰','首饰_小图.png','首饰_大图.png'],['珍珠','珍珠_小图.png','珍珠_大图.png']],
+ '傲来国':[['布帽','布帽_小图.png','布帽_大图.png'],['酒','酒_小图.png','酒_大图.png'],['蜡烛','蜡烛_小图.png','蜡烛_大图.png']],
+ '北俱芦洲':[['人参','人参_小图.png','人参_大图.png'],['衣甲','衣甲_小图.png','衣甲_大图.png'],['铜铃','铜铃_小图.png','铜铃_大图.png'],['香油','香油_小图.png','香油_大图.png']],
+};
+let html='';
+for(const [loc,goods] of Object.entries(DATA)){
+  html+=`<h2>${loc}</h2><div class="grid">`;
+  for(const [name,small,big] of goods){
+    html+=`<div class="card"><img src="${encodeURIComponent(loc)}/${encodeURIComponent(small)}"><div class="n">${name}</div><div class="s">小图</div></div>`;
+    html+=`<div class="card"><img src="${encodeURIComponent(loc)}/${encodeURIComponent(big)}"><div class="n">${name}</div><div class="s">大图（悬停时）</div></div>`;
+  }
+  html+='</div>';
+}
+document.getElementById('app').innerHTML=html;
+</script></body></html>

@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>跑商助手 · 交互原型 v2</title>
+<style>
+  :root{
+    --gold:#b8863b; --gold-deep:#8a5f22; --gold-soft:#f3e6cf;
+    --bg:#f5f2ea; --line:#e6dfd2; --ink:#3a3328; --muted:#8a8275;
+    --up:#d0342c; --down:#1f9d55; --shadow:0 10px 34px rgba(90,70,40,.24);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Microsoft YaHei","PingFang SC",sans-serif;
+    background:linear-gradient(135deg,#efe8d9,#ddd0b6);
+    color:var(--ink); min-height:100vh; padding:24px;
+  }
+  .guide{
+    max-width:1000px;margin:0 auto 18px;background:#fffdf7;border:1px solid var(--line);
+    border-radius:10px;padding:14px 18px;font-size:12px;line-height:1.9;color:#6b5837;
+  }
+  .guide b{color:var(--gold-deep)}
+  .guide .pill{display:inline-block;background:var(--gold-soft);border-radius:4px;padding:0 6px;margin:0 2px;color:#8a5f22}
+
+  /* 软件窗口 */
+  .app{
+    width:500px;background:var(--bg);border:2px solid var(--gold);border-radius:9px;
+    box-shadow:var(--shadow);overflow:hidden;resize:both;min-width:300px;min-height:220px;
+    transition:width .25s ease;
+  }
+  .app.folded{width:440px}
+  .titlebar{
+    background:linear-gradient(180deg,#c8994f,#a9762f);color:#fff;
+    display:flex;align-items:center;gap:8px;padding:9px 10px;cursor:move;user-select:none;
+  }
+  .titlebar .dot{width:9px;height:9px;border-radius:50%;background:#ffe9b8;box-shadow:0 0 6px #ffd97a}
+  .titlebar .name{font-size:13px;font-weight:700;flex:1;letter-spacing:.5px}
+  .tb-btn{
+    background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.45);color:#fff;
+    font-size:11px;padding:3px 8px;border-radius:5px;cursor:pointer;white-space:nowrap;
+  }
+  .tb-btn:hover{background:rgba(255,255,255,.36)}
+  .tb-btn.close{background:rgba(192,57,43,.6);border-color:#e08b84}
+
+  .body{padding:11px 12px}
+  .sec{margin-bottom:10px}
+  .sec-t{font-size:11px;color:var(--gold-deep);font-weight:700;margin-bottom:5px;display:flex;align-items:center;gap:6px}
+  .sec-t::before{content:"";width:3px;height:11px;background:var(--gold);border-radius:2px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px}
+
+  .bind{display:flex;align-items:center;gap:7px;font-size:11px}
+  .bind .live{width:7px;height:7px;border-radius:50%;background:#37a05a;box-shadow:0 0 0 3px rgba(55,160,90,.15)}
+  .bind .txt{flex:1;color:#6b5837}
+  button.act{font-size:11px;border:1px solid var(--gold);color:var(--gold-deep);background:#fff;border-radius:4px;padding:4px 9px;cursor:pointer}
+  button.act:hover{background:var(--gold-soft)}
+  button.act.primary{background:var(--gold);color:#fff}
+  button.act.primary:hover{background:var(--gold-deep)}
+
+  .route{display:flex;align-items:center;gap:8px}
+  select{
+    flex:1;font-size:12px;border:1px solid #d8cdb8;border-radius:5px;padding:5px;background:#fff;color:var(--ink);
+  }
+  .swap{cursor:pointer;color:var(--gold-deep);font-size:17px;background:none;border:none;padding:0 4px}
+
+  .tool-row{display:flex;gap:6px;flex-wrap:wrap}
+  .tool-row button{flex:1;min-width:88px}
+
+  .loc-row{display:flex;align-items:center;gap:8px;font-size:11px}
+  .loc-row select{max-width:150px}
+  .loc-row .hint{color:var(--muted);font-size:10px}
+
+  .panels{display:flex;gap:9px}
+  .panel{flex:1;min-width:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff}
+  .panel.active{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+  .panel-h{background:#efe4cd;padding:5px 8px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+  .panel-h .t{font-size:12px;font-weight:700;color:#6b5837}
+  .panel-h .tm{font-size:9px;color:#8a8275}
+  .panel.active .panel-h{background:var(--gold-soft)}
+  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;table-layout:fixed}
+  th,td{padding:5px 3px;text-align:center;border-bottom:1px solid #f0ebe0;font-size:11px;white-space:nowrap}
+  th:first-child,td:first-child{width:30%}
+  th:nth-child(2),td:nth-child(2){width:24%}
+  th:nth-child(3),td:nth-child(3){width:46%;font-size:10.5px}
+  th{color:var(--muted);font-weight:400;font-size:10px;background:#faf7f1}
+  th:first-child,td:first-child{text-align:left}
+  td.name{font-weight:600;color:var(--ink)}
+  td.cur{font-weight:700}
+  .up{color:var(--up)} .down{color:var(--down)} .flat{color:#8a8275}
+  .price-slot{cursor:pointer;border-bottom:1px dashed #c9bda6;padding:0 2px;border-radius:3px}
+  .price-slot:hover{background:#fff3d6;border-bottom-color:var(--gold);font-weight:700}
+  .rec{font-size:9px;color:var(--gold-deep);border:1px solid var(--gold);background:#fff;
+       border-radius:3px;padding:0 4px;cursor:pointer;margin-left:2px}
+  .rec.done{background:var(--gold);color:#fff}
+
+  .buy-t td{font-size:10px;padding:4px}
+  .status{font-size:10px;color:var(--muted);display:flex;align-items:center;gap:6px;padding-top:2px}
+  .status .s-dot{width:6px;height:6px;border-radius:50%;background:#37a05a;animation:pulse 1.6s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+  /* 折叠模式：两个板块横向排列 */
+  .fold-only{display:none}
+  .app.folded .normal-only{display:none}
+  .app.folded .fold-only{display:block}
+  .fold-panels{display:flex;gap:9px}
+  .fold-panels .panel{flex:1;min-width:0}
+  .fold-panel .panel-h{cursor:default}
+  .fold-buy{font-size:11px;color:#6b5837;background:var(--gold-soft);border-radius:5px;padding:6px 8px;margin-top:9px}
+</style>
+</head>
+<body>
+
+<div class="guide">
+  <b>交互原型 v2</b>（模拟真实软件窗口，可直接操作）
+  &nbsp;·&nbsp; <span class="pill">切换模式</span>折叠/展开
+  &nbsp;·&nbsp; <span class="pill">⇄</span>交换路线
+  &nbsp;·&nbsp; <span class="pill">选地点下拉</span>切换当前采集地点（表格商品名跟着变）
+  &nbsp;·&nbsp; <span class="pill">切换模式</span>后两个板块横向排列
+  &nbsp;·&nbsp; <b>点价格格填价</b>：点左格填左价、点右格填右价（模拟抓当前单价框）
+  &nbsp;·&nbsp; <span class="pill">记</span>抓当前单价框存为买入价（全程无需手动输入价格）
+  &nbsp;·&nbsp; 点面板标题可切换"当前采集板块"（金色高亮）<br>
+  &nbsp;·&nbsp; <b>左右含义按地点固定</b>：地府=左商人/右货商；北俱芦洲、傲来国=左货商/右商人。绿=低于建议价，红=高于建议价
+  &nbsp;·&nbsp; 窗口右下角可拖拽缩放，文字自适应
+</div>
+
+<div class="app" id="app">
+  <div class="titlebar" id="titlebar">
+    <span class="dot"></span>
+    <span class="name">🎯 跑商助手</span>
+    <button class="tb-btn" onclick="toggleMode()">切换模式</button>
+    <button class="tb-btn close" onclick="alert('原型演示：关闭窗口')">✕</button>
+  </div>
+
+  <div class="body">
+    <!-- ============ 正常模式 ============ -->
+    <div class="normal-only">
+      <div class="sec">
+        <div class="sec-t">采集窗口</div>
+        <div class="card bind">
+          <span class="live"></span>
+          <span class="txt" id="bindText">已绑定：梦幻西游 · 龙卷风</span>
+          <button class="act" onclick="alert('原型演示：弹出窗口列表供选择（按角色名区分）')">重新绑定</button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-t">跑商路线</div>
+        <div class="card route">
+          <select id="routeL" onchange="syncRoute()">
+            <option>地府</option><option>北俱芦洲</option><option>长安</option><option>傲来国</option>
+          </select>
+          <button class="swap" onclick="swapRoute()" title="交换">⇄</button>
+          <select id="routeR" onchange="syncRoute()">
+            <option>地府</option><option>北俱芦洲</option><option>长安</option><option>傲来国</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-t">采集设置</div>
+        <div class="card tool-row">
+          <button class="act" onclick="alert('原型演示：框选商品名称区域')">框选名称区域</button>
+          <button class="act" onclick="alert('原型演示：框选价格区域')">框选价格区域</button>
+        </div>
+      </div>
+
+      <div class="sec panels" id="normalPanels">
+        <!-- 左板块 -->
+        <div class="panel active" id="panelL">
+          <div class="panel-h" onclick="setCurrent('L')">
+            <span class="t" id="titleL">地府</span>
+            <span class="tm" id="timeL">已更新 --:--:--</span>
+          </div>
+          <table><thead><tr><th>商品</th><th>建议价</th><th id="thL">当前价</th></tr></thead>
+            <tbody id="tbodyL"></tbody></table>
+        </div>
+        <!-- 右板块 -->
+        <div class="panel" id="panelR">
+          <div class="panel-h" onclick="setCurrent('R')">
+            <span class="t" id="titleR">北俱芦洲</span>
+            <span class="tm" id="timeR">已更新 --:--:--</span>
+          </div>
+          <table><thead><tr><th>商品</th><th>建议价</th><th id="thR">当前价</th></tr></thead>
+            <tbody id="tbodyR"></tbody></table>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-t">我的买入记录</div>
+        <div class="card">
+          <table class="buy-t"><thead><tr><th>商品</th><th>买入价</th><th>买入地</th></tr></thead>
+            <tbody id="tbodyBuy"></tbody></table>
+          <div style="text-align:right;margin-top:6px">
+            <button class="act" onclick="clearBuy()">清空买入记录</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="status"><span class="s-dot"></span><span id="statusText">采集中 · 等待数据</span>
+        <button class="act primary" style="margin-left:auto" onclick="simulateCapture()">模拟一次采集</button>
+      </div>
+    </div>
+
+    <!-- ============ 折叠模式 ============ -->
+    <div class="fold-only">
+      <div class="fold-panels">
+        <div class="fold-panel panel active" id="foldPanelL">
+          <div class="panel-h"><span class="t" id="foldTitleL">地府</span><span class="tm" id="foldTimeL">--:--:--</span></div>
+          <table><thead><tr><th>商品</th><th>建议价</th><th id="foldThL">当前价</th></tr></thead>
+            <tbody id="foldBodyL"></tbody></table>
+        </div>
+        <div class="fold-panel panel" id="foldPanelR">
+          <div class="panel-h"><span class="t" id="foldTitleR">北俱芦洲</span><span class="tm" id="foldTimeR">--:--:--</span></div>
+          <table><thead><tr><th>商品</th><th>建议价</th><th id="foldThR">当前价</th></tr></thead>
+            <tbody id="foldBodyR"></tbody></table>
+        </div>
+      </div>
+      <div class="fold-buy" id="foldBuy">买入：--</div>
+      <div class="status" style="margin-top:8px"><span class="s-dot"></span><span id="foldStatus">采集中</span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ---- 预设数据（建议价由用户提供，这里先放示例）----
+  const GOODS = {
+    "地府": [
+      {name:"木材", suggest:4000}, {name:"兵器", suggest:6800},
+      {name:"药材", suggest:3500}, {name:"夜明珠", suggest:11000},
+      {name:"丝绸", suggest:3000},
+    ],
+    "北俱芦洲": [
+      {name:"桐油", suggest:4000}, {name:"面粉", suggest:6800},
+      {name:"鹿茸", suggest:3500}, {name:"佛珠", suggest:11000},
+      {name:"扇子", suggest:3000},
+    ],
+    "长安": [
+      {name:"木材", suggest:4000}, {name:"兵器", suggest:6800},
+      {name:"药材", suggest:3500}, {name:"丝绸", suggest:3000},
+    ],
+    "傲来国": [
+      {name:"桐油", suggest:4000}, {name:"面粉", suggest:6800},
+      {name:"鹿茸", suggest:3500}, {name:"扇子", suggest:3000},
+    ],
+  };
+  // 当前价（采集来的），按地点存。每个商品两个价：商人价 / 货商价
+  // 结构：PRICES[地点][商品名] = { merchant: 3700, cargo: 4100 }
+  const PRICES = {"地府":{}, "北俱芦洲":{}, "长安":{}, "傲来国":{}};
+  const TIMES  = {"地府":"--:--:--", "北俱芦洲":"--:--:--", "长安":"--:--:--", "傲来国":"--:--:--"};
+  // 买入记录：每个商品一条，新的覆盖旧的
+  const BUY = {};
+  let currentSide = 'L';   // 当前采集板块
+  let folded = false;
+
+  function now(){ return new Date().toLocaleTimeString('zh-CN',{hour12:false}); }
+
+  function priceCell(prices, suggest, loc, name){
+    // prices = {merchant, cargo}，左/右含义按地点约定（地府左商右货，其余左货右商）
+    const m = prices ? prices.merchant : undefined;
+    const c = prices ? prices.cargo : undefined;
+    const cls = v => v===undefined ? 'flat' : (v<suggest ? 'down' : (v>suggest ? 'up':'flat'));
+    const txt = v => v===undefined ? '--' : v;
+    const slot = (v,side) => `<span class="price-slot ${cls(v)}" onclick="fillPrice('${loc}','${name}','${side}')" title="点此填入当前单价">${txt(v)}</span>`;
+    return `<td class="cur">${slot(m,'m')}<span style="color:#c9bda6"> / </span>${slot(c,'c')}</td>`;
+  }
+  // 手动填价：点左格填左价、右格填右价（模拟抓当前单价框）
+  function fillPrice(loc, name, side){
+    const suggest=(GOODS[loc].find(g=>g.name===name)||{}).suggest||4000;
+    const price=Math.max(100, suggest+Math.round((Math.random()*0.4-0.2)*suggest));
+    if(!PRICES[loc][name]) PRICES[loc][name]={};
+    PRICES[loc][name][side]=price;
+    TIMES[loc]=now();
+    document.getElementById('statusText').textContent=`已填入 ${name} ${PRICES[loc][name].m||'--'}/${PRICES[loc][name].c||'--'}`;
+    document.getElementById('foldStatus').textContent=`已填入 ${name}`;
+    renderAll();
+  }
+  function renderTable(tbodyId, loc){
+    const list = GOODS[loc]||[];
+    document.getElementById(tbodyId).innerHTML = list.map(g=>{
+      const p = PRICES[loc][g.name];
+      const buyInfo = BUY[g.name] ? `<button class="rec done" title="已记录买入价">记</button>` : `<button class="rec" onclick="markBuy('${g.name}')" title="把当前价记为买入价">记</button>`;
+      return `<tr><td class="name">${g.name}${buyInfo}</td><td>${g.suggest}</td>${priceCell(p,g.suggest,loc,g.name)}</tr>`;
+    }).join('');
+  }
+  function renderBuy(){
+    const rows = Object.entries(BUY);
+    document.getElementById('tbodyBuy').innerHTML = rows.length
+      ? rows.map(([n,v])=>`<tr><td>${n}</td><td>${v.price}</td><td>${v.loc}</td></tr>`).join('')
+      : '<tr><td colspan="3" style="color:#aaa">暂无买入记录</td></tr>';
+    const last = rows[rows.length-1];
+    document.getElementById('foldBuy').textContent = last
+      ? `买入：${last[0]} ${last[1].price}（${last[1].loc}）` : '买入：--';
+  }
+  function renderAll(){
+    const l = document.getElementById('routeL').value;
+    const r = document.getElementById('routeR').value;
+    document.getElementById('titleL').textContent = l;
+    document.getElementById('titleR').textContent = r;
+    document.getElementById('foldTitleL').textContent = l;
+    document.getElementById('foldTitleR').textContent = r;
+    document.getElementById('timeL').textContent = '已更新 '+TIMES[l];
+    document.getElementById('timeR').textContent = '已更新 '+TIMES[r];
+    document.getElementById('foldTimeL').textContent = TIMES[l];
+    document.getElementById('foldTimeR').textContent = TIMES[r];
+    // 左右含义：地府=商人/货商，其余=货商/商人
+    const head = loc => loc==='地府' ? '当前价(商/货)' : '当前价(货/商)';
+    document.getElementById('thL').textContent = head(l);
+    document.getElementById('thR').textContent = head(r);
+    document.getElementById('foldThL').textContent = head(l);
+    document.getElementById('foldThR').textContent = head(r);
+    renderTable('tbodyL',l); renderTable('tbodyR',r);
+    renderTable('foldBodyL',l); renderTable('foldBodyR',r);
+    renderBuy();
+    document.getElementById('panelL').classList.toggle('active', currentSide==='L');
+    document.getElementById('panelR').classList.toggle('active', currentSide==='R');
+  }
+
+  function toggleMode(){
+    folded=!folded;
+    document.getElementById('app').classList.toggle('folded',folded);
+  }
+  function swapRoute(){
+    const l=document.getElementById('routeL'), r=document.getElementById('routeR');
+    const t=l.value; l.value=r.value; r.value=t; renderAll();
+  }
+  function syncRoute(){ renderAll(); }
+  function setCurrent(side){
+    currentSide=side;   // 仅切换高亮板块
+    renderAll();
+  }
+  // 按商品名反查它属于哪个地点（商品名全局唯一）
+  function findLocOfGoods(name){
+    for(const loc in GOODS){ if(GOODS[loc].some(g=>g.name===name)) return loc; }
+    return null;
+  }
+  function markBuy(name){
+    // 买入取商人价（左）；没有则取货商价
+    const loc=findLocOfGoods(name);
+    const p=loc ? PRICES[loc][name] : null;
+    if(!p || (p.merchant===undefined && p.cargo===undefined)){
+      alert('该商品还没有采集到价格，先点价格格填入'); return;
+    }
+    const price = p.merchant!==undefined ? p.merchant : p.cargo;
+    BUY[name]={price:price, loc:loc};   // 新的覆盖旧的
+    renderAll();
+  }
+  function clearBuy(){
+    for(const k in BUY) delete BUY[k];
+    renderAll();
+  }
+  function simulateCapture(){
+    // 模拟：随机选一个地点的一个商品，生成两个价
+    const locs=Object.keys(GOODS);
+    const loc=locs[Math.floor(Math.random()*locs.length)];
+    const list=GOODS[loc];
+    if(!list||!list.length) return;
+    const g=list[Math.floor(Math.random()*list.length)];
+    const rand=()=>Math.max(100, g.suggest+Math.round((Math.random()*0.4-0.2)*g.suggest));
+    PRICES[loc][g.name]={merchant:rand(), cargo:rand()};
+    TIMES[loc]=now();
+    const p=PRICES[loc][g.name];
+    const msg=`采集中 · 刚更新 ${loc} ${g.name} ${p.merchant}/${p.cargo}`;
+    document.getElementById('statusText').textContent=msg;
+    document.getElementById('foldStatus').textContent=msg;
+    renderAll();
+  }
+
+  // 标题栏拖拽
+  const app=document.getElementById('app'), bar=document.getElementById('titlebar');
+  let dragging=false, dx=0, dy=0;
+  bar.addEventListener('mousedown',e=>{ if(e.target.tagName==='BUTTON')return; dragging=true; dx=e.clientX-app.offsetLeft; dy=e.clientY-app.offsetTop; });
+  document.addEventListener('mousemove',e=>{ if(dragging){ app.style.position='relative'; app.style.left=(e.clientX-dx)+'px'; app.style.top=(e.clientY-dy)+'px'; }});
+  document.addEventListener('mouseup',()=>dragging=false);
+
+  renderAll();
+</script>
+</body>
+</html>

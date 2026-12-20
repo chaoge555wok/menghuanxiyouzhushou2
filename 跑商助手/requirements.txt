@@ -1,0 +1,10 @@
+# 梦幻跑商助手依赖
+# 安装命令：pip install -r requirements.txt
+
+PySide6>=6.6          # 界面
+Pillow>=10.0          # 图像处理
+numpy>=1.24           # 数值计算
+opencv-python-headless>=4.8   # 模板匹配（以图搜图）
+paddleocr>=2.7        # 价格数字识别（第一次安装会下载模型，较慢）
+pyautogui>=0.9        # 抓屏 + 框选
+pywin32>=306          # Windows 窗口操作（仅 Windows 可装）
